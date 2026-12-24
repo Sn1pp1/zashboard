@@ -4,7 +4,7 @@
 > **Unofficial fork — not the original project**
 >
 > This repository is a personal fork of [Zephyruso/zashboard](https://github.com/Zephyruso/zashboard).
-> The original project is maintained by its upstream authors. This fork is synchronized from upstream every 6 hours, and its GitHub Pages site is built and deployed automatically.
+> The original project is maintained by its upstream authors. This fork is synchronized from upstream once a day at 03:00 UTC, and its GitHub Pages site is built and deployed automatically.
 
 <p align="center">
   <img src="./readme/pc.png" height="300">
