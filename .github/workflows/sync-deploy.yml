@@ -1,0 +1,83 @@
+name: Sync upstream and deploy Pages
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  sync-build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync from upstream
+        id: sync
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git clone --depth 1 https://github.com/Zephyruso/zashboard.git /tmp/zashboard-upstream
+          upstream_sha="$(git -C /tmp/zashboard-upstream rev-parse HEAD)"
+          current_sha="$(cat .upstream-commit 2>/dev/null || true)"
+
+          if [ "$upstream_sha" != "$current_sha" ]; then
+            rsync -a --delete \
+              --exclude='/.git/' \
+              --exclude='/.github/workflows/' \
+              --exclude='/README.md' \
+              --exclude='/.upstream-commit' \
+              /tmp/zashboard-upstream/ ./
+
+            printf '%s\n' "$upstream_sha" > .upstream-commit
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Sync upstream Zephyruso/zashboard"
+              git push origin HEAD:main
+            fi
+          else
+            echo "Upstream is unchanged."
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
