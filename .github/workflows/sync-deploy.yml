@@ -1,4 +1,4 @@
-name: Update fork and deploy website
+name: Sync & Deploy
 
 on:
   schedule:
