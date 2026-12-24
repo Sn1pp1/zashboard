@@ -1,4 +1,4 @@
-name: Sync upstream and deploy Pages
+name: Update fork and deploy website
 
 on:
   schedule:
