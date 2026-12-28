@@ -73,6 +73,19 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Validate synchronized source and build output
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s .upstream-commit
+          test -s dist/index.html
+          if [ ! -d dist ] || [ -z "$(find dist -type f -size +0c -print -quit)" ]; then
+            echo "ERROR: Build output is missing or empty."
+            exit 1
+          fi
+          echo "Upstream commit: $(cat .upstream-commit)"
+          echo "Build files: $(find dist -type f | wc -l | tr -d ' ')"
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
